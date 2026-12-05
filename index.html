@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stronger lower bounds for q(5), checked in Lean</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+  :root { --ink:#1d1f24; --muted:#5d6370; --rule:#e3e5ea; --accent:#2f5d8a; --code:#f5f6f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6e8ec; --muted:#a2a8b3; --rule:#2c3038; --accent:#8db8e3; --code:#1b1e24; }
+    body { background:#121418; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font:17px/1.65 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width:760px; margin:0 auto; padding:56px 24px 80px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 .4rem; font-weight:600; }
+  .sub { color:var(--muted); margin:0 0 2.2rem; font-style:italic; }
+  h2 { font-size:1.2rem; margin:2.6rem 0 .8rem; padding-top:1rem; border-top:1px solid var(--rule);
+       font-family:system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing:.01em; }
+  .headline { border-left:3px solid var(--accent); padding:.6rem 1.2rem; margin:1.6rem 0; background:var(--code); border-radius:0 6px 6px 0; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; margin:1rem 0; }
+  th, td { text-align:left; padding:.55rem .6rem; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { font-family:system-ui, sans-serif; font-size:.8rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  tr.new td { font-weight:600; }
+  code, pre { font-family:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size:.84rem; }
+  code { background:var(--code); padding:.1em .35em; border-radius:4px; }
+  pre { background:var(--code); padding:1rem 1.1rem; border-radius:6px; overflow-x:auto; line-height:1.5; }
+  pre code { background:none; padding:0; }
+  a { color:var(--accent); }
+  ol li, ul li { margin:.35rem 0; }
+  .files a { font-family:ui-monospace, Menlo, monospace; font-size:.9rem; }
+  footer { margin-top:3rem; color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Stronger lower bounds for <span>$q(5)$</span>, checked in Lean</h1>
+<p class="sub">Laver tables, the Bashicu matrix system and the fast-growing hierarchy, without I3</p>
+
+<p>Here $q(5)$ is the first order at which the first row of the binary Laver table $A_m$ reaches period 32. Write $\Lambda=\lim(\mathrm{BMS})$. The previous Lean-checked bound, from
+<a href="https://github.com/hzyhhzy/laver-table-results/tree/788199b7fa10a0eb4187da18b473613eb6fa42fe/q5">hzyhhzy/laver-table-results</a>, was $q(5)&gt;F_{\Lambda+\omega+1}(3)$. This page strengthens it in two steps, both checked in Lean.</p>
+
+<div class="headline">
+<p><strong>Theorem</strong> (<code>q5_strong_original_bms_bound</code>). If $q(5)$ exists, then</p>
+$$q(5)\;>\;F_{\Lambda+\omega+1}(N),\qquad N=F_{\Lambda+F_\Lambda(F_\Lambda(3))+1}(3).$$
+<p>More precisely (<code>threshold_strong_original_bms_bound</code>), $q(5)&gt;2^{F_\Lambda(Y)+1}$ with $Y=F_{\Lambda+\omega}^{\,F_\Lambda(N)+1}(N)$.</p>
+</div>
+
+<h2>Progression</h2>
+<table>
+  <tr><th>Version</th><th>Bound</th><th>Lean theorem</th></tr>
+  <tr><td>Original</td><td>$F_{\Lambda+\omega+1}(3)$</td><td><code>q5_original_bms_bound</code></td></tr>
+  <tr><td>Step 1</td><td>$F_{\Lambda+\omega+1}\bigl(F_{\Lambda+\omega}(3)\bigr)$</td><td><code>q5_nested_original_bms_bound</code></td></tr>
+  <tr class="new"><td>Step 2</td><td>$F_{\Lambda+\omega+1}\bigl(F_{\Lambda+F_\Lambda(F_\Lambda(3))+1}(3)\bigr)$</td><td><code>q5_strong_original_bms_bound</code></td></tr>
+</table>
+<p>Lean also proves that each step dominates the one before it: <code>original_value_lt_nested_value</code> and <code>previous_inner_le_strong_inner</code>.</p>
+
+<h2>What is certified</h2>
+<ul>
+  <li>Every FGH value is an <em>actual finite evaluation</em> for the original numerical BM4 rule, and Lean proves its existence. It is not a value of a totalized function.</li>
+  <li>The axiom audit of every new theorem is exactly <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>. There is no <code>sorry</code>, no <code>native_decide</code>, no custom axiom and no I3 hypothesis.</li>
+  <li>The hypothesis is the same as in the original: any family of tables on $\mathrm{Fin}(2^n)$ satisfying left self-distributivity and $a\star 1=a+1$.</li>
+</ul>
+
+<h2>Where the improvement comes from</h2>
+<p>The finite Laver-table construction is <strong>not changed</strong>. Both steps use the same finite budget, <code>finite_feedback_stops</code>. The original proof left slack in its numerical layer, and the new proofs use it in two places.</p>
+<ol>
+  <li><strong>The final upgrade.</strong> The construction ends at height $\mathrm{finalHeight}(18)$, which iterates the dynamic stage $D(\mathrm{dynamic}(18))+1$ times. The counting estimate shows this is at least $2^{F_\Lambda(N)+1}$. The original proof used only 4 iterations. Step 1 uses $N+2$ and step 2 uses $F_\Lambda(N)+2$.</li>
+  <li><strong>The first dynamic step.</strong> From height 18 it runs <code>stage</code> at depth $\log_2 D(\mathrm{base}(18))\ge F_\Lambda(F_\Lambda(3))+1$. The original proof used depth 4. A hybrid step function, boosted at input 3 and equal to $F_{\Lambda+\omega}$ elsewhere, lets the existing simulation lemma carry the larger first value through the remaining iterations.</li>
+</ol>
+
+<h2>Limits</h2>
+<p>Both strengthenings stay at ordinal level $\Lambda+\omega+1$, and the new value is still below $F_{\Lambda+\omega+2}(3)$. Reaching $\Lambda+\omega+2$ would need a second upgrade on the finite-table side. Lean does not prove that the FGH is monotone in its input, so the step-2 value is compared with step 1 through its inner argument.</p>
+
+<h2>Lean files</h2>
+<ul class="files">
+  <li><a href="lean/ImprovedBound.lean">lean/ImprovedBound.lean</a>: step 1</li>
+  <li><a href="lean/StrongerBound.lean">lean/StrongerBound.lean</a>: step 2</li>
+  <li><a href="build.sh">build.sh</a>: verification script</li>
+</ul>
+<pre><code>theorem q5_strong_original_bms_bound (family : BinaryFamily) (m : Nat)
+    (hm : Q5At family m) :
+    ∃ a b N y, NumericBMS.LambdaEval 3 a ∧ NumericBMS.LambdaEval a b ∧
+      NumericBMS.FiniteLevelEval (b + 1) 3 N ∧
+      NumericBMS.OmegaSuccessorEval N y ∧ y &lt; m</code></pre>
+
+<h2>Reproduce</h2>
+<p>Install <a href="https://github.com/leanprover/elan">elan</a>, then run the script. It fetches upstream at commit <code>788199b</code>, adds the two modules and rebuilds all 156 modules with Lean 4.33.1. Then it checks the axiom reports. It takes about two minutes, and CI runs it on every push.</p>
+<pre><code>git clone https://github.com/gamer6969795/Busy-Beaver.git
+cd Busy-Beaver
+./build.sh</code></pre>
+<p>The upstream project has no license, so this repository does not copy it. It contains only the new modules.</p>
+
+<footer>
+<p>The Laver-table construction, the BMS/FGH machinery and the original theorem are by the authors of
+<a href="https://github.com/hzyhhzy/laver-table-results">hzyhhzy/laver-table-results</a>. The numerical BM4 modules come from <a href="https://github.com/EgoFakeFantasy/BMS-Well-Ordering-Lean">EgoFakeFantasy/BMS-Well-Ordering-Lean</a>.</p>
+</footer>
+</main>
+</body>
+</html>
